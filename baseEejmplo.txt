@@ -1,0 +1,137 @@
+-- ============================================================
+--  BASE DE DATOS: autogest
+-- ============================================================
+CREATE DATABASE IF NOT EXISTS autogest
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE autogest;
+
+-- ============================================================
+-- 1. CLIENTES
+-- ============================================================
+CREATE TABLE clientes (
+  id            INT UNSIGNED    NOT NULL AUTO_INCREMENT,
+  nombre        VARCHAR(100)    NOT NULL,
+  telefono      VARCHAR(20)     NOT NULL,
+  email         VARCHAR(150)    NOT NULL,
+  direccion     VARCHAR(255)        NULL,
+  documento     VARCHAR(30)         NULL,
+  estado        ENUM('activo','inactivo') NOT NULL DEFAULT 'activo',
+  created_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT pk_clientes PRIMARY KEY (id),
+  CONSTRAINT uq_clientes_email    UNIQUE (email),
+  CONSTRAINT uq_clientes_documento UNIQUE (documento)
+);
+
+-- ============================================================
+-- 2. COMBUSTIBLES  (catálogo, evita repetir strings)
+-- ============================================================
+CREATE TABLE combustibles (
+  id     TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  nombre VARCHAR(30)      NOT NULL,
+  CONSTRAINT pk_combustibles PRIMARY KEY (id),
+  CONSTRAINT uq_combustibles_nombre UNIQUE (nombre)
+);
+
+INSERT INTO combustibles (nombre) VALUES
+  ('Gasolina'),
+  ('Diésel'),
+  ('GLP'),
+  ('GNV'),
+  ('Eléctrico'),
+  ('Híbrido');
+
+-- ============================================================
+-- 3. VEHÍCULOS
+-- ============================================================
+CREATE TABLE vehiculos (
+  id              INT UNSIGNED     NOT NULL AUTO_INCREMENT,
+  placa           VARCHAR(10)      NOT NULL,
+  marca           VARCHAR(50)      NOT NULL,
+  modelo          VARCHAR(50)      NOT NULL,
+  anio            YEAR             NOT NULL,
+  color           VARCHAR(30)          NULL,
+  kilometraje     INT UNSIGNED     NOT NULL DEFAULT 0,
+  id_combustible  TINYINT UNSIGNED NOT NULL,
+  observaciones   TEXT                 NULL,
+  id_cliente      INT UNSIGNED     NOT NULL,
+  created_at      DATETIME         NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at      DATETIME         NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT pk_vehiculos          PRIMARY KEY (id),
+  CONSTRAINT uq_vehiculos_placa    UNIQUE (placa),
+  CONSTRAINT fk_vehiculos_cliente  FOREIGN KEY (id_cliente)
+      REFERENCES clientes (id),
+  CONSTRAINT fk_vehiculos_combustible FOREIGN KEY (id_combustible)
+      REFERENCES combustibles (id)
+);
+
+-- ============================================================
+-- 4. TIPOS DE SERVICIO  (catálogo)
+-- ============================================================
+CREATE TABLE tipos_servicio (
+  id     SMALLINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  nombre VARCHAR(80)       NOT NULL,
+  CONSTRAINT pk_tipos_servicio PRIMARY KEY (id),
+  CONSTRAINT uq_tipos_servicio_nombre UNIQUE (nombre)
+);
+
+-- ============================================================
+-- COMO ADMINISTRADOR DEBO CREAR LOS TIPOS DE SERVICIO MÁS COMUNES PARA PODER ASIGNARLOS A LOS MANTENIMIENTOS DE LOS VEHÍCULOS
+-- ============================================================
+INSERT INTO tipos_servicio (nombre) VALUES
+  ('Cambio de aceite'),
+  ('Revisión de frenos'),
+  ('Cambio de llantas'),
+  ('Alineamiento y balanceo'),
+  ('Revisión general'),
+  ('Cambio de batería'),
+  ('Diagnóstico eléctrico'),
+  ('Reparación de motor'),
+  ('Mantenimiento general');
+
+-- ============================================================
+-- 5. ESTADOS DE MANTENIMIENTO  (catálogo)
+-- ============================================================
+CREATE TABLE estados_mantenimiento (
+  id     TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  nombre VARCHAR(20)      NOT NULL,
+  CONSTRAINT pk_estados_mantenimiento PRIMARY KEY (id),
+  CONSTRAINT uq_estados_mantenimiento_nombre UNIQUE (nombre)
+);
+
+INSERT INTO estados_mantenimiento (nombre) VALUES
+  ('Pendiente'),
+  ('En proceso'),
+  ('Completado'),
+  ('Cancelado');
+
+-- ============================================================
+-- 6. MANTENIMIENTOS
+-- ============================================================
+CREATE TABLE mantenimientos (
+  id                   INT UNSIGNED      NOT NULL AUTO_INCREMENT,
+  numero_orden         VARCHAR(20)       NOT NULL,
+  id_vehiculo          INT UNSIGNED      NOT NULL,
+  id_tipo_servicio     SMALLINT UNSIGNED NOT NULL,
+  id_estado            TINYINT UNSIGNED  NOT NULL,
+  descripcion          TEXT                  NULL,
+  fecha_ingreso        DATE              NOT NULL,
+  fecha_estimada       DATE                  NULL,
+  fecha_completado     DATE                  NULL,
+  costo_estimado       DECIMAL(10,2)         NULL,
+  costo_final          DECIMAL(10,2)         NULL,
+  mecanico             VARCHAR(100)          NULL,
+  observaciones        TEXT                  NULL,
+  created_at           DATETIME          NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at           DATETIME          NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT pk_mantenimientos            PRIMARY KEY (id),
+  CONSTRAINT uq_mantenimientos_orden      UNIQUE (numero_orden),
+  CONSTRAINT fk_mantenimientos_vehiculo   FOREIGN KEY (id_vehiculo)
+      REFERENCES vehiculos (id),
+  CONSTRAINT fk_mantenimientos_tipo       FOREIGN KEY (id_tipo_servicio)
+      REFERENCES tipos_servicio (id),
+  CONSTRAINT fk_mantenimientos_estado     FOREIGN KEY (id_estado)
+      REFERENCES estados_mantenimiento (id)
+);
