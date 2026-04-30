@@ -1,5 +1,6 @@
 package com.programa.AutoGuest.service;
 
+import com.programa.AutoGuest.mapper.WorkOrderResponseMapper;
 import com.programa.AutoGuest.dto.WorkOrderDetailResponse;
 import com.programa.AutoGuest.dto.request.WorkOrderCreateRequest;
 import com.programa.AutoGuest.dto.request.WorkOrderServiceItemRequest;
@@ -222,6 +223,9 @@ public class WorkOrderService extends AbstractCrudService<WorkOrder, Long> {
     public void deleteById(Long id) {
         if (workOrderServiceItemRepository.existsByWorkOrderId(id)) {
             throw new IllegalStateException("No se puede eliminar una orden con servicios registrados.");
+        }
+        if (workOrderProductRepository.existsByWorkOrderId(id)) {
+            throw new IllegalStateException("No se puede eliminar una orden con productos registrados.");
         }
 
         super.deleteById(id);

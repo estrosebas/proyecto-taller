@@ -26,6 +26,11 @@ public class Supplier extends SoftDeleteAuditableEntity {
     @Column(name = "address", length = 255)
     private String address;
 
+    @Override
+    public void prepareForSoftDelete() {
+        ruc = releaseUniqueValue(ruc, 20);
+    }
+
     public String getBusinessName() {
         return businessName;
     }

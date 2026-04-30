@@ -53,6 +53,11 @@ public class Invoice extends SoftDeleteAuditableEntity {
     @Column(name = "notes", columnDefinition = "TEXT")
     private String notes;
 
+    @Override
+    public void prepareForSoftDelete() {
+        invoiceNumber = releaseUniqueValue(invoiceNumber, 40);
+    }
+
     public WorkOrder getWorkOrder() {
         return workOrder;
     }

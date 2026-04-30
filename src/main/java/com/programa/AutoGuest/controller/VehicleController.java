@@ -4,7 +4,6 @@ import com.programa.AutoGuest.dto.WorkOrderDetailResponse;
 import com.programa.AutoGuest.dto.PageResponse;
 import com.programa.AutoGuest.dto.VehicleResponse;
 import com.programa.AutoGuest.dto.request.VehicleRequest;
-import com.programa.AutoGuest.service.AutoGestResponseMapper;
 import com.programa.AutoGuest.service.VehicleService;
 import com.programa.AutoGuest.service.WorkOrderService;
 import jakarta.validation.Valid;
@@ -27,22 +26,18 @@ public class VehicleController {
 
     private final VehicleService vehicleService;
     private final WorkOrderService workOrderService;
-    private final AutoGestResponseMapper mapper;
 
     public VehicleController(
         VehicleService vehicleService,
-        WorkOrderService workOrderService,
-        AutoGestResponseMapper mapper
+        WorkOrderService workOrderService
     ) {
         this.vehicleService = vehicleService;
         this.workOrderService = workOrderService;
-        this.mapper = mapper;
     }
 
     @GetMapping
     public ResponseEntity<PageResponse<VehicleResponse>> findAll(Pageable pageable) {
-        return ResponseEntity.ok(PageResponse.from(vehicleService.findAll(pageable)
-            .map(mapper::toVehicleResponse)));
+        return ResponseEntity.ok(PageResponse.from(vehicleService.findAllResponses(pageable)));
     }
 
     @GetMapping("/search")
@@ -50,14 +45,12 @@ public class VehicleController {
         @RequestParam(required = false) String term,
         Pageable pageable
     ) {
-        return ResponseEntity.ok(PageResponse.from(vehicleService.search(term, pageable)
-            .map(mapper::toVehicleResponse)));
+        return ResponseEntity.ok(PageResponse.from(vehicleService.searchResponses(term, pageable)));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<VehicleResponse> findById(@PathVariable Long id) {
-        return vehicleService.findById(id)
-            .map(mapper::toVehicleResponse)
+        return vehicleService.findResponseById(id)
             .map(ResponseEntity::ok)
             .orElseGet(() -> ResponseEntity.notFound().build());
     }
@@ -73,7 +66,7 @@ public class VehicleController {
 
     @PostMapping
     public ResponseEntity<VehicleResponse> create(@Valid @RequestBody VehicleRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toVehicleResponse(vehicleService.create(request)));
+        return ResponseEntity.status(HttpStatus.CREATED).body(vehicleService.create(request));
     }
 
     @PutMapping("/{id}")
@@ -82,7 +75,7 @@ public class VehicleController {
             return ResponseEntity.notFound().build();
         }
 
-        return ResponseEntity.ok(mapper.toVehicleResponse(vehicleService.update(id, request)));
+        return ResponseEntity.ok(vehicleService.update(id, request));
     }
 
     @DeleteMapping("/{id}")

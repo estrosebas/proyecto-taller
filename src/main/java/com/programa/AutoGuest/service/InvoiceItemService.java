@@ -1,10 +1,12 @@
 package com.programa.AutoGuest.service;
 
+import com.programa.AutoGuest.dto.InvoiceItemResponse;
 import com.programa.AutoGuest.dto.request.InvoiceItemRequest;
 import com.programa.AutoGuest.entity.Invoice;
 import com.programa.AutoGuest.entity.InvoiceItem;
 import com.programa.AutoGuest.entity.Product;
 import com.programa.AutoGuest.entity.enums.InvoiceStatus;
+import com.programa.AutoGuest.mapper.BillingResponseMapper;
 import com.programa.AutoGuest.repository.InvoiceItemRepository;
 import com.programa.AutoGuest.repository.InvoiceRepository;
 import com.programa.AutoGuest.repository.ProductRepository;
@@ -24,18 +26,21 @@ public class InvoiceItemService extends AbstractCrudService<InvoiceItem, Long> {
     private final InvoiceRepository invoiceRepository;
     private final ProductRepository productRepository;
     private final ServiceRepository serviceRepository;
+    private final BillingResponseMapper mapper;
 
     public InvoiceItemService(
         InvoiceItemRepository repository,
         InvoiceRepository invoiceRepository,
         ProductRepository productRepository,
-        ServiceRepository serviceRepository
+        ServiceRepository serviceRepository,
+        BillingResponseMapper mapper
     ) {
         super(repository);
         this.repository = repository;
         this.invoiceRepository = invoiceRepository;
         this.productRepository = productRepository;
         this.serviceRepository = serviceRepository;
+        this.mapper = mapper;
     }
 
     @Override
@@ -44,22 +49,32 @@ public class InvoiceItemService extends AbstractCrudService<InvoiceItem, Long> {
         return repository.findAllByOrderByIdAsc(pageable);
     }
 
+    @Transactional(readOnly = true)
+    public Page<InvoiceItemResponse> findAllResponses(Pageable pageable) {
+        return repository.findAllByOrderByIdAsc(pageable).map(mapper::toInvoiceItemResponse);
+    }
+
     @Override
     @Transactional(readOnly = true)
     public Optional<InvoiceItem> findById(Long id) {
         return repository.findDetailedById(id);
     }
 
-    @Transactional
-    public InvoiceItem create(InvoiceItemRequest request) {
-        InvoiceItem item = toEntity(new InvoiceItem(), request);
-        InvoiceItem saved = repository.save(item);
-        recalculateInvoiceTotals(saved.getInvoice().getId());
-        return repository.findDetailedById(saved.getId()).orElse(saved);
+    @Transactional(readOnly = true)
+    public Optional<InvoiceItemResponse> findResponseById(Long id) {
+        return repository.findDetailedById(id).map(mapper::toInvoiceItemResponse);
     }
 
     @Transactional
-    public InvoiceItem update(Long id, InvoiceItemRequest request) {
+    public InvoiceItemResponse create(InvoiceItemRequest request) {
+        InvoiceItem item = toEntity(new InvoiceItem(), request);
+        InvoiceItem saved = repository.save(item);
+        recalculateInvoiceTotals(saved.getInvoice().getId());
+        return mapper.toInvoiceItemResponse(repository.findDetailedById(saved.getId()).orElse(saved));
+    }
+
+    @Transactional
+    public InvoiceItemResponse update(Long id, InvoiceItemRequest request) {
         InvoiceItem item = getById(id);
         Long previousInvoiceId = item.getInvoice().getId();
         validateEditableInvoice(item.getInvoice());
@@ -69,7 +84,7 @@ public class InvoiceItemService extends AbstractCrudService<InvoiceItem, Long> {
         if (!previousInvoiceId.equals(saved.getInvoice().getId())) {
             recalculateInvoiceTotals(previousInvoiceId);
         }
-        return repository.findDetailedById(saved.getId()).orElse(saved);
+        return mapper.toInvoiceItemResponse(repository.findDetailedById(saved.getId()).orElse(saved));
     }
 
     @Override

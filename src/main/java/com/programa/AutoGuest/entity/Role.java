@@ -14,6 +14,11 @@ public class Role extends SoftDeleteAuditableEntity {
     @Column(name = "description", length = 255)
     private String description;
 
+    @Override
+    public void prepareForSoftDelete() {
+        name = releaseUniqueValue(name, 60);
+    }
+
     public String getName() {
         return name;
     }

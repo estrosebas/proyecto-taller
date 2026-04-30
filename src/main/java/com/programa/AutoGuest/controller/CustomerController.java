@@ -4,7 +4,6 @@ import com.programa.AutoGuest.dto.request.CustomerRequest;
 import com.programa.AutoGuest.dto.CustomerResponse;
 import com.programa.AutoGuest.dto.PageResponse;
 import com.programa.AutoGuest.dto.VehicleResponse;
-import com.programa.AutoGuest.service.AutoGestResponseMapper;
 import com.programa.AutoGuest.service.CustomerService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
@@ -25,17 +24,14 @@ import org.springframework.web.bind.annotation.RestController;
 public class CustomerController {
 
     private final CustomerService customerService;
-    private final AutoGestResponseMapper mapper;
 
-    public CustomerController(CustomerService customerService, AutoGestResponseMapper mapper) {
+    public CustomerController(CustomerService customerService) {
         this.customerService = customerService;
-        this.mapper = mapper;
     }
 
     @GetMapping
     public ResponseEntity<PageResponse<CustomerResponse>> findAll(Pageable pageable) {
-        return ResponseEntity.ok(PageResponse.from(customerService.findAll(pageable)
-            .map(mapper::toCustomerResponse)));
+        return ResponseEntity.ok(PageResponse.from(customerService.findAllResponses(pageable)));
     }
 
     @GetMapping("/search")
@@ -43,48 +39,33 @@ public class CustomerController {
         @RequestParam(required = false) String term,
         Pageable pageable
     ) {
-        return ResponseEntity.ok(PageResponse.from(customerService.search(term, pageable)
-            .map(mapper::toCustomerResponse)));
+        return ResponseEntity.ok(PageResponse.from(customerService.searchResponses(term, pageable)));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<CustomerResponse> findById(@PathVariable Long id) {
-        return customerService.findById(id)
-            .map(mapper::toCustomerResponse)
+        return customerService.findResponseById(id)
             .map(ResponseEntity::ok)
             .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @GetMapping("/{id}/vehicles")
     public ResponseEntity<PageResponse<VehicleResponse>> findVehicles(@PathVariable Long id, Pageable pageable) {
-        if (!customerService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
-        return ResponseEntity.ok(PageResponse.from(customerService.findVehicles(id, pageable)
-            .map(mapper::toVehicleResponse)));
+        return ResponseEntity.ok(PageResponse.from(customerService.findVehicleResponses(id, pageable)));
     }
 
     @PostMapping
     public ResponseEntity<CustomerResponse> create(@Valid @RequestBody CustomerRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toCustomerResponse(customerService.create(request)));
+        return ResponseEntity.status(HttpStatus.CREATED).body(customerService.create(request));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<CustomerResponse> update(@PathVariable Long id, @Valid @RequestBody CustomerRequest request) {
-        if (!customerService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
-        return ResponseEntity.ok(mapper.toCustomerResponse(customerService.update(id, request)));
+        return ResponseEntity.ok(customerService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteById(@PathVariable Long id) {
-        if (!customerService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
         customerService.deleteById(id);
         return ResponseEntity.noContent().build();
     }

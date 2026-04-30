@@ -1,5 +1,6 @@
 package com.programa.AutoGuest.service;
 
+import com.programa.AutoGuest.mapper.WorkOrderItemResponseMapper;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -42,7 +43,7 @@ class WorkOrderLineItemServiceTest {
             serviceRepository,
             mock(UserRepository.class),
             workOrderService,
-            new AutoGestResponseMapper()
+            new WorkOrderItemResponseMapper()
         );
         WorkOrder workOrder = workOrder();
         com.programa.AutoGuest.entity.Service serviceCatalog = serviceCatalog();
@@ -83,7 +84,7 @@ class WorkOrderLineItemServiceTest {
             productRepository,
             mock(WarehouseRepository.class),
             workOrderService,
-            new AutoGestResponseMapper()
+            new WorkOrderItemResponseMapper()
         );
         WorkOrder workOrder = workOrder();
         Product product = product();

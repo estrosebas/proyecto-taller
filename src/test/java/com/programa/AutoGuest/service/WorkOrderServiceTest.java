@@ -1,5 +1,6 @@
 package com.programa.AutoGuest.service;
 
+import com.programa.AutoGuest.mapper.WorkOrderResponseMapper;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -200,6 +201,18 @@ class WorkOrderServiceTest {
         assertThat(recalculated.getProductsTotal()).isEqualByComparingTo("40.00");
         assertThat(recalculated.getGrandTotal()).isEqualByComparingTo("144.00");
         assertThat(recalculated.getEstimatedCost()).isEqualByComparingTo("144.00");
+    }
+
+    @Test
+    void deleteRejectsOrderWithProducts() {
+        when(itemRepository.existsByWorkOrderId(10L)).thenReturn(false);
+        when(productItemRepository.existsByWorkOrderId(10L)).thenReturn(true);
+
+        assertThatThrownBy(() -> workOrderService.deleteById(10L))
+            .isInstanceOf(IllegalStateException.class)
+            .hasMessageContaining("productos");
+
+        verify(workOrderRepository, never()).deleteById(10L);
     }
 
     private Vehicle vehicle() {

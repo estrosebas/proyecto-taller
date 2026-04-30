@@ -16,6 +16,8 @@ public interface InvoiceItemRepository extends JpaRepository<InvoiceItem, Long> 
     @EntityGraph(attributePaths = {"invoice", "product", "service"})
     Optional<InvoiceItem> findDetailedById(Long id);
 
+    boolean existsByInvoiceId(Long invoiceId);
+
     @EntityGraph(attributePaths = {"invoice", "product", "service"})
     List<InvoiceItem> findByInvoiceIdOrderById(Long invoiceId);
 }

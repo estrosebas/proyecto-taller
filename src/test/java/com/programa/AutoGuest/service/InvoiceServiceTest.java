@@ -7,11 +7,14 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.programa.AutoGuest.dto.InvoiceResponse;
 import com.programa.AutoGuest.dto.request.InvoiceRequest;
 import com.programa.AutoGuest.entity.Customer;
 import com.programa.AutoGuest.entity.Invoice;
 import com.programa.AutoGuest.entity.enums.InvoiceStatus;
+import com.programa.AutoGuest.mapper.BillingResponseMapper;
 import com.programa.AutoGuest.repository.CustomerRepository;
+import com.programa.AutoGuest.repository.InvoiceItemRepository;
 import com.programa.AutoGuest.repository.InvoiceRepository;
 import com.programa.AutoGuest.repository.PaymentRepository;
 import com.programa.AutoGuest.repository.WorkOrderRepository;
@@ -29,7 +32,9 @@ class InvoiceServiceTest {
             invoiceRepository,
             customerRepository,
             mock(WorkOrderRepository.class),
-            mock(PaymentRepository.class)
+            mock(InvoiceItemRepository.class),
+            mock(PaymentRepository.class),
+            new BillingResponseMapper()
         );
         Customer customer = new Customer();
         customer.setId(1L);
@@ -38,7 +43,7 @@ class InvoiceServiceTest {
         when(invoiceRepository.existsByInvoiceNumberIgnoreCase(anyString())).thenReturn(false);
         when(invoiceRepository.save(any(Invoice.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        Invoice invoice = invoiceService.create(new InvoiceRequest(
+        InvoiceResponse invoice = invoiceService.create(new InvoiceRequest(
             null,
             1L,
             null,
@@ -51,8 +56,8 @@ class InvoiceServiceTest {
             null
         ));
 
-        assertThat(invoice.getInvoiceNumber()).startsWith("INV-");
-        assertThat(invoice.getTotal()).isEqualByComparingTo("108.00");
+        assertThat(invoice.invoiceNumber()).startsWith("INV-");
+        assertThat(invoice.total()).isEqualByComparingTo("108.00");
     }
 
     @Test
@@ -63,7 +68,9 @@ class InvoiceServiceTest {
             invoiceRepository,
             customerRepository,
             mock(WorkOrderRepository.class),
-            mock(PaymentRepository.class)
+            mock(InvoiceItemRepository.class),
+            mock(PaymentRepository.class),
+            new BillingResponseMapper()
         );
         Customer customer = new Customer();
         customer.setId(1L);
@@ -85,5 +92,31 @@ class InvoiceServiceTest {
         )))
             .isInstanceOf(IllegalArgumentException.class)
             .hasMessageContaining("descuento");
+    }
+
+    @Test
+    void deleteRejectsInvoiceWithItems() {
+        InvoiceRepository invoiceRepository = mock(InvoiceRepository.class);
+        InvoiceItemRepository invoiceItemRepository = mock(InvoiceItemRepository.class);
+        PaymentRepository paymentRepository = mock(PaymentRepository.class);
+        InvoiceService invoiceService = new InvoiceService(
+            invoiceRepository,
+            mock(CustomerRepository.class),
+            mock(WorkOrderRepository.class),
+            invoiceItemRepository,
+            paymentRepository,
+            new BillingResponseMapper()
+        );
+        Invoice invoice = new Invoice();
+        invoice.setId(7L);
+        invoice.setStatus(InvoiceStatus.ISSUED);
+
+        when(invoiceRepository.findById(7L)).thenReturn(Optional.of(invoice));
+        when(paymentRepository.existsByInvoiceId(7L)).thenReturn(false);
+        when(invoiceItemRepository.existsByInvoiceId(7L)).thenReturn(true);
+
+        assertThatThrownBy(() -> invoiceService.deleteById(7L))
+            .isInstanceOf(IllegalStateException.class)
+            .hasMessageContaining("items");
     }
 }

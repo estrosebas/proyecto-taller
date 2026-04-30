@@ -1,5 +1,6 @@
 package com.programa.AutoGuest.service;
 
+import com.programa.AutoGuest.mapper.CatalogResponseMapper;
 import com.programa.AutoGuest.dto.ProductCategoryResponse;
 import com.programa.AutoGuest.dto.request.ProductCategoryRequest;
 import com.programa.AutoGuest.entity.ProductCategory;
@@ -13,9 +14,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class ProductCategoryService extends AbstractCrudService<ProductCategory, Long> {
 
     private final ProductCategoryRepository repository;
-    private final AutoGestResponseMapper mapper;
+    private final CatalogResponseMapper mapper;
 
-    public ProductCategoryService(ProductCategoryRepository repository, AutoGestResponseMapper mapper) {
+    public ProductCategoryService(ProductCategoryRepository repository, CatalogResponseMapper mapper) {
         super(repository);
         this.repository = repository;
         this.mapper = mapper;

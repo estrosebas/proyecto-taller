@@ -1,9 +1,11 @@
 package com.programa.AutoGuest.service;
 
+import com.programa.AutoGuest.dto.InventoryItemResponse;
 import com.programa.AutoGuest.dto.request.InventoryItemRequest;
 import com.programa.AutoGuest.entity.InventoryItem;
 import com.programa.AutoGuest.entity.Product;
 import com.programa.AutoGuest.entity.Warehouse;
+import com.programa.AutoGuest.mapper.InventoryResponseMapper;
 import com.programa.AutoGuest.repository.InventoryItemRepository;
 import com.programa.AutoGuest.repository.ProductRepository;
 import com.programa.AutoGuest.repository.WarehouseRepository;
@@ -20,16 +22,19 @@ public class InventoryItemService extends AbstractCrudService<InventoryItem, Lon
     private final InventoryItemRepository repository;
     private final ProductRepository productRepository;
     private final WarehouseRepository warehouseRepository;
+    private final InventoryResponseMapper mapper;
 
     public InventoryItemService(
         InventoryItemRepository repository,
         ProductRepository productRepository,
-        WarehouseRepository warehouseRepository
+        WarehouseRepository warehouseRepository,
+        InventoryResponseMapper mapper
     ) {
         super(repository);
         this.repository = repository;
         this.productRepository = productRepository;
         this.warehouseRepository = warehouseRepository;
+        this.mapper = mapper;
     }
 
     @Override
@@ -38,29 +43,39 @@ public class InventoryItemService extends AbstractCrudService<InventoryItem, Lon
         return repository.findAllByOrderByIdAsc(pageable);
     }
 
+    @Transactional(readOnly = true)
+    public Page<InventoryItemResponse> findAllResponses(Pageable pageable) {
+        return repository.findAllByOrderByIdAsc(pageable).map(mapper::toInventoryItemResponse);
+    }
+
     @Override
     @Transactional(readOnly = true)
     public Optional<InventoryItem> findById(Long id) {
         return repository.findDetailedById(id);
     }
 
+    @Transactional(readOnly = true)
+    public Optional<InventoryItemResponse> findResponseById(Long id) {
+        return repository.findDetailedById(id).map(mapper::toInventoryItemResponse);
+    }
+
     @Transactional
-    public InventoryItem create(InventoryItemRequest request) {
+    public InventoryItemResponse create(InventoryItemRequest request) {
         if (repository.existsByProductIdAndWarehouseId(request.productId(), request.warehouseId())) {
             throw new IllegalArgumentException("Ya existe inventario para ese producto y almacen.");
         }
 
-        return repository.save(toEntity(new InventoryItem(), request));
+        return mapper.toInventoryItemResponse(repository.save(toEntity(new InventoryItem(), request)));
     }
 
     @Transactional
-    public InventoryItem update(Long id, InventoryItemRequest request) {
+    public InventoryItemResponse update(Long id, InventoryItemRequest request) {
         InventoryItem item = getById(id);
         if (repository.existsByProductIdAndWarehouseIdAndIdNot(request.productId(), request.warehouseId(), id)) {
             throw new IllegalArgumentException("Ya existe inventario para ese producto y almacen.");
         }
 
-        return repository.save(toEntity(item, request));
+        return mapper.toInventoryItemResponse(repository.save(toEntity(item, request)));
     }
 
     private InventoryItem toEntity(InventoryItem item, InventoryItemRequest request) {

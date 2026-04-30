@@ -1,10 +1,13 @@
 package com.programa.AutoGuest.service;
 
+import com.programa.AutoGuest.dto.InvoiceResponse;
 import com.programa.AutoGuest.dto.request.InvoiceRequest;
 import com.programa.AutoGuest.entity.Customer;
 import com.programa.AutoGuest.entity.Invoice;
 import com.programa.AutoGuest.entity.WorkOrder;
 import com.programa.AutoGuest.entity.enums.InvoiceStatus;
+import com.programa.AutoGuest.mapper.BillingResponseMapper;
+import com.programa.AutoGuest.repository.InvoiceItemRepository;
 import com.programa.AutoGuest.repository.CustomerRepository;
 import com.programa.AutoGuest.repository.InvoiceRepository;
 import com.programa.AutoGuest.repository.PaymentRepository;
@@ -28,19 +31,25 @@ public class InvoiceService extends AbstractCrudService<Invoice, Long> {
     private final InvoiceRepository repository;
     private final CustomerRepository customerRepository;
     private final WorkOrderRepository workOrderRepository;
+    private final InvoiceItemRepository invoiceItemRepository;
     private final PaymentRepository paymentRepository;
+    private final BillingResponseMapper mapper;
 
     public InvoiceService(
         InvoiceRepository repository,
         CustomerRepository customerRepository,
         WorkOrderRepository workOrderRepository,
-        PaymentRepository paymentRepository
+        InvoiceItemRepository invoiceItemRepository,
+        PaymentRepository paymentRepository,
+        BillingResponseMapper mapper
     ) {
         super(repository);
         this.repository = repository;
         this.customerRepository = customerRepository;
         this.workOrderRepository = workOrderRepository;
+        this.invoiceItemRepository = invoiceItemRepository;
         this.paymentRepository = paymentRepository;
+        this.mapper = mapper;
     }
 
     @Override
@@ -49,28 +58,38 @@ public class InvoiceService extends AbstractCrudService<Invoice, Long> {
         return repository.findAllByOrderByIssueDateDesc(pageable);
     }
 
+    @Transactional(readOnly = true)
+    public Page<InvoiceResponse> findAllResponses(Pageable pageable) {
+        return repository.findAllByOrderByIssueDateDesc(pageable).map(mapper::toInvoiceResponse);
+    }
+
     @Override
     @Transactional(readOnly = true)
     public Optional<Invoice> findById(Long id) {
         return repository.findDetailedById(id);
     }
 
-    @Transactional
-    public Invoice create(InvoiceRequest request) {
-        Invoice invoice = new Invoice();
-        applyRequest(invoice, request, false);
-        return repository.save(invoice);
+    @Transactional(readOnly = true)
+    public Optional<InvoiceResponse> findResponseById(Long id) {
+        return repository.findDetailedById(id).map(mapper::toInvoiceResponse);
     }
 
     @Transactional
-    public Invoice update(Long id, InvoiceRequest request) {
+    public InvoiceResponse create(InvoiceRequest request) {
+        Invoice invoice = new Invoice();
+        applyRequest(invoice, request, false);
+        return mapper.toInvoiceResponse(repository.save(invoice));
+    }
+
+    @Transactional
+    public InvoiceResponse update(Long id, InvoiceRequest request) {
         Invoice invoice = getById(id);
         if (invoice.getStatus() == InvoiceStatus.PAID || invoice.getStatus() == InvoiceStatus.CANCELLED) {
             throw new IllegalStateException("No se puede editar una factura pagada o cancelada.");
         }
 
         applyRequest(invoice, request, true);
-        return repository.save(invoice);
+        return mapper.toInvoiceResponse(repository.save(invoice));
     }
 
     @Override
@@ -79,6 +98,9 @@ public class InvoiceService extends AbstractCrudService<Invoice, Long> {
         Invoice invoice = getById(id);
         if (invoice.getStatus() == InvoiceStatus.PAID || paymentRepository.existsByInvoiceId(id)) {
             throw new IllegalStateException("No se puede eliminar una factura con pagos registrados.");
+        }
+        if (invoiceItemRepository.existsByInvoiceId(id)) {
+            throw new IllegalStateException("No se puede eliminar una factura con items registrados.");
         }
 
         super.deleteById(id);

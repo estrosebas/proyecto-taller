@@ -1,5 +1,6 @@
 package com.programa.AutoGuest.service;
 
+import com.programa.AutoGuest.mapper.OrganizationResponseMapper;
 import com.programa.AutoGuest.dto.BranchResponse;
 import com.programa.AutoGuest.dto.request.BranchRequest;
 import com.programa.AutoGuest.entity.Branch;
@@ -13,9 +14,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class BranchService extends AbstractCrudService<Branch, Long> {
 
     private final BranchRepository repository;
-    private final AutoGestResponseMapper mapper;
+    private final OrganizationResponseMapper mapper;
 
-    public BranchService(BranchRepository repository, AutoGestResponseMapper mapper) {
+    public BranchService(BranchRepository repository, OrganizationResponseMapper mapper) {
         super(repository);
         this.repository = repository;
         this.mapper = mapper;

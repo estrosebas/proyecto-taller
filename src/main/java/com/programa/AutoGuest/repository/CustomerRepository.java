@@ -15,11 +15,11 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
         from Customer c
         where :term is null
            or :term = ''
-           or lower(c.firstName) like lower(concat('%', :term, '%'))
-           or lower(c.lastName) like lower(concat('%', :term, '%'))
-           or lower(concat(c.firstName, ' ', c.lastName)) like lower(concat('%', :term, '%'))
-           or lower(c.phone) like lower(concat('%', :term, '%'))
-           or lower(c.email) like lower(concat('%', :term, '%'))
+           or c.firstName like concat(:term, '%')
+           or c.lastName like concat(:term, '%')
+           or concat(c.firstName, ' ', c.lastName) like concat(:term, '%')
+           or c.phone like concat(:term, '%')
+           or c.email like concat(:term, '%')
         order by c.lastName, c.firstName
         """)
     List<Customer> search(@Param("term") String term);
@@ -30,22 +30,22 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
             from Customer c
             where :term is null
                or :term = ''
-               or lower(c.firstName) like lower(concat('%', :term, '%'))
-               or lower(c.lastName) like lower(concat('%', :term, '%'))
-               or lower(concat(c.firstName, ' ', c.lastName)) like lower(concat('%', :term, '%'))
-               or lower(c.phone) like lower(concat('%', :term, '%'))
-               or lower(c.email) like lower(concat('%', :term, '%'))
+               or c.firstName like concat(:term, '%')
+               or c.lastName like concat(:term, '%')
+               or concat(c.firstName, ' ', c.lastName) like concat(:term, '%')
+               or c.phone like concat(:term, '%')
+               or c.email like concat(:term, '%')
             """,
         countQuery = """
             select count(distinct c)
             from Customer c
             where :term is null
                or :term = ''
-               or lower(c.firstName) like lower(concat('%', :term, '%'))
-               or lower(c.lastName) like lower(concat('%', :term, '%'))
-               or lower(concat(c.firstName, ' ', c.lastName)) like lower(concat('%', :term, '%'))
-               or lower(c.phone) like lower(concat('%', :term, '%'))
-               or lower(c.email) like lower(concat('%', :term, '%'))
+               or c.firstName like concat(:term, '%')
+               or c.lastName like concat(:term, '%')
+               or concat(c.firstName, ' ', c.lastName) like concat(:term, '%')
+               or c.phone like concat(:term, '%')
+               or c.email like concat(:term, '%')
             """
     )
     Page<Customer> search(@Param("term") String term, Pageable pageable);

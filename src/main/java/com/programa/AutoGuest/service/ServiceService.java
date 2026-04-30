@@ -1,5 +1,6 @@
 package com.programa.AutoGuest.service;
 
+import com.programa.AutoGuest.mapper.CatalogResponseMapper;
 import com.programa.AutoGuest.dto.ServiceResponse;
 import com.programa.AutoGuest.dto.request.ServiceRequest;
 import com.programa.AutoGuest.entity.Service;
@@ -15,12 +16,12 @@ public class ServiceService extends AbstractCrudService<Service, Long> {
 
     private final ServiceRepository repository;
     private final ServiceCategoryRepository serviceCategoryRepository;
-    private final AutoGestResponseMapper mapper;
+    private final CatalogResponseMapper mapper;
 
     public ServiceService(
         ServiceRepository repository,
         ServiceCategoryRepository serviceCategoryRepository,
-        AutoGestResponseMapper mapper
+        CatalogResponseMapper mapper
     ) {
         super(repository);
         this.repository = repository;

@@ -11,6 +11,11 @@ public class VehicleBrand extends SoftDeleteAuditableEntity {
     @Column(name = "name", nullable = false, unique = true, length = 80)
     private String name;
 
+    @Override
+    public void prepareForSoftDelete() {
+        name = releaseUniqueValue(name, 80);
+    }
+
     public String getName() {
         return name;
     }

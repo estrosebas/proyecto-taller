@@ -7,6 +7,7 @@ import static org.mockito.Mockito.when;
 import com.programa.AutoGuest.dto.request.InventoryItemRequest;
 import com.programa.AutoGuest.entity.Product;
 import com.programa.AutoGuest.entity.Warehouse;
+import com.programa.AutoGuest.mapper.InventoryResponseMapper;
 import com.programa.AutoGuest.repository.InventoryItemRepository;
 import com.programa.AutoGuest.repository.ProductRepository;
 import com.programa.AutoGuest.repository.WarehouseRepository;
@@ -24,7 +25,8 @@ class InventoryItemServiceTest {
         InventoryItemService inventoryItemService = new InventoryItemService(
             inventoryRepository,
             productRepository,
-            warehouseRepository
+            warehouseRepository,
+            new InventoryResponseMapper()
         );
         Product product = new Product();
         product.setId(1L);

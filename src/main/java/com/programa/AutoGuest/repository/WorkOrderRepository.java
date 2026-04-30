@@ -57,7 +57,7 @@ public interface WorkOrderRepository extends JpaRepository<WorkOrder, Long> {
         left join WorkOrderServiceItem item on item.workOrder = w
         where (:status is null or w.status = :status)
           and (:customerId is null or w.customer.id = :customerId)
-          and (:plate is null or :plate = '' or lower(w.vehicle.plate) like lower(concat('%', :plate, '%')))
+          and (:plate is null or :plate = '' or w.vehicle.plate like concat(:plate, '%'))
           and (:serviceId is null or item.service.id = :serviceId)
           and (:fromDate is null or w.completedAt >= :fromDate)
           and (:toDate is null or w.completedAt <= :toDate)
@@ -80,7 +80,7 @@ public interface WorkOrderRepository extends JpaRepository<WorkOrder, Long> {
             left join WorkOrderServiceItem item on item.workOrder = w
             where (:status is null or w.status = :status)
               and (:customerId is null or w.customer.id = :customerId)
-              and (:plate is null or :plate = '' or lower(w.vehicle.plate) like lower(concat('%', :plate, '%')))
+              and (:plate is null or :plate = '' or w.vehicle.plate like concat(:plate, '%'))
               and (:serviceId is null or item.service.id = :serviceId)
               and (:fromDate is null or w.completedAt >= :fromDate)
               and (:toDate is null or w.completedAt <= :toDate)
@@ -91,7 +91,7 @@ public interface WorkOrderRepository extends JpaRepository<WorkOrder, Long> {
             left join WorkOrderServiceItem item on item.workOrder = w
             where (:status is null or w.status = :status)
               and (:customerId is null or w.customer.id = :customerId)
-              and (:plate is null or :plate = '' or lower(w.vehicle.plate) like lower(concat('%', :plate, '%')))
+              and (:plate is null or :plate = '' or w.vehicle.plate like concat(:plate, '%'))
               and (:serviceId is null or item.service.id = :serviceId)
               and (:fromDate is null or w.completedAt >= :fromDate)
               and (:toDate is null or w.completedAt <= :toDate)

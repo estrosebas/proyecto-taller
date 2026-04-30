@@ -1,5 +1,6 @@
 package com.programa.AutoGuest.service;
 
+import com.programa.AutoGuest.mapper.OrganizationResponseMapper;
 import com.programa.AutoGuest.dto.CompanyConfigResponse;
 import com.programa.AutoGuest.dto.request.CompanyConfigRequest;
 import com.programa.AutoGuest.entity.CompanyConfig;
@@ -14,9 +15,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class CompanyConfigService extends AbstractCrudService<CompanyConfig, Long> {
 
     private final CompanyConfigRepository repository;
-    private final AutoGestResponseMapper mapper;
+    private final OrganizationResponseMapper mapper;
 
-    public CompanyConfigService(CompanyConfigRepository repository, AutoGestResponseMapper mapper) {
+    public CompanyConfigService(CompanyConfigRepository repository, OrganizationResponseMapper mapper) {
         super(repository);
         this.repository = repository;
         this.mapper = mapper;

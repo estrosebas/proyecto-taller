@@ -14,6 +14,7 @@ El proyecto esta organizado por capas:
 
 ```text
 controller -> service -> repository -> database
+service -> mapper -> DTO response -> controller
 ```
 
 El estado actual del backend es solido para una base MVP/backend real:
@@ -24,7 +25,7 @@ El estado actual del backend es solido para una base MVP/backend real:
 - Passwords con BCrypt.
 - Variables de entorno para configuracion sensible.
 - Paginacion real con `PageResponse`.
-- DTOs de request y response en los controllers.
+- DTOs de request en controllers y DTOs response entregados desde services.
 - Validacion de entrada con `jakarta.validation`.
 - Reglas de negocio en services.
 - Soft delete para entidades auditables que heredan `SoftDeleteAuditableEntity`.
@@ -50,7 +51,8 @@ Conteo verificado en `src/main/java` y `src/test/java`:
 | Entidades base | 4 |
 | Enums | 7 |
 | Repositories | 22 |
-| Services | 25 |
+| Services | 28 |
+| Mappers / formato response | 11 |
 | DTOs response / soporte | 30 |
 | DTOs request | 25 |
 | Tests Java | 16 |
@@ -351,11 +353,12 @@ Consultas especiales:
 - Servicios mas frecuentes.
 - Suma de pagos completados por factura.
 
-## 10. Services
+## 10. Services y mappers
 
 Paquete:
 
 - `src/main/java/com/programa/AutoGuest/service`
+- `src/main/java/com/programa/AutoGuest/mapper`
 
 Services base:
 
@@ -365,7 +368,6 @@ Services base:
 Services concretos y funcionales:
 
 - `AppointmentService`
-- `AutoGestResponseMapper`
 - `BranchService`
 - `CompanyConfigService`
 - `CustomerService`
@@ -389,17 +391,31 @@ Services concretos y funcionales:
 - `VehicleService`
 - `WarehouseService`
 - `WorkOrderProductService`
-- `WorkOrderResponseMapper`
 - `WorkOrderService`
 - `WorkOrderServiceItemService`
+
+Mappers:
+
+- `AppointmentResponseMapper`
+- `BillingResponseMapper`
+- `CatalogResponseMapper`
+- `CustomerResponseMapper`
+- `InventoryResponseMapper`
+- `OrganizationResponseMapper`
+- `ResponseFormatters`
+- `UserResponseMapper`
+- `VehicleResponseMapper`
+- `WorkOrderItemResponseMapper`
+- `WorkOrderResponseMapper`
 
 Responsabilidades reales:
 
 - Los controllers reciben HTTP, validan DTOs y delegan.
 - Los services resuelven relaciones por ID.
 - Los services aplican reglas de negocio.
+- Los services devuelven DTOs response para los flujos HTTP.
 - Los repositories se limitan a persistencia/consultas.
-- Los mappers convierten entidades a DTOs planos.
+- Los mappers convierten entidades a DTOs planos dentro de la capa service.
 
 ## 11. DTOs
 
@@ -484,7 +500,7 @@ Validaciones usadas:
 Estado verificado:
 
 - Los controllers no exponen entidades JPA como contrato principal.
-- Los controllers usan DTOs response.
+- Los controllers reciben DTOs response desde services y no mapean entidades directamente.
 - Los cuerpos `POST`/`PUT` usan DTOs request con `@Valid`.
 - `HistoryController` importa el enum `WorkOrderStatus` solamente para permitir filtro `status`.
 

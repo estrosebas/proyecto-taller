@@ -3,7 +3,6 @@ package com.programa.AutoGuest.controller;
 import com.programa.AutoGuest.dto.InvoiceResponse;
 import com.programa.AutoGuest.dto.PageResponse;
 import com.programa.AutoGuest.dto.request.InvoiceRequest;
-import com.programa.AutoGuest.service.AutoGestResponseMapper;
 import com.programa.AutoGuest.service.InvoiceService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
@@ -23,30 +22,26 @@ import org.springframework.web.bind.annotation.RestController;
 public class InvoiceController {
 
     private final InvoiceService invoiceService;
-    private final AutoGestResponseMapper mapper;
 
-    public InvoiceController(InvoiceService invoiceService, AutoGestResponseMapper mapper) {
+    public InvoiceController(InvoiceService invoiceService) {
         this.invoiceService = invoiceService;
-        this.mapper = mapper;
     }
 
     @GetMapping
     public ResponseEntity<PageResponse<InvoiceResponse>> findAll(Pageable pageable) {
-        return ResponseEntity.ok(PageResponse.from(invoiceService.findAll(pageable)
-            .map(mapper::toInvoiceResponse)));
+        return ResponseEntity.ok(PageResponse.from(invoiceService.findAllResponses(pageable)));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<InvoiceResponse> findById(@PathVariable Long id) {
-        return invoiceService.findById(id)
-            .map(mapper::toInvoiceResponse)
+        return invoiceService.findResponseById(id)
             .map(ResponseEntity::ok)
             .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @PostMapping
     public ResponseEntity<InvoiceResponse> create(@Valid @RequestBody InvoiceRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toInvoiceResponse(invoiceService.create(request)));
+        return ResponseEntity.status(HttpStatus.CREATED).body(invoiceService.create(request));
     }
 
     @PutMapping("/{id}")
@@ -55,7 +50,7 @@ public class InvoiceController {
             return ResponseEntity.notFound().build();
         }
 
-        return ResponseEntity.ok(mapper.toInvoiceResponse(invoiceService.update(id, request)));
+        return ResponseEntity.ok(invoiceService.update(id, request));
     }
 
     @DeleteMapping("/{id}")

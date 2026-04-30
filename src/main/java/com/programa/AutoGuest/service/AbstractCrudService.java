@@ -59,6 +59,7 @@ public abstract class AbstractCrudService<T, ID> implements CrudService<T, ID> {
         T entity = repository.findById(id)
             .orElseThrow(() -> new EntityNotFoundException("Entity not found with id: " + id));
         if (entity instanceof SoftDeleteAuditableEntity softDeleteEntity) {
+            softDeleteEntity.prepareForSoftDelete();
             softDeleteEntity.setDeletedAt(LocalDateTime.now());
             repository.save(entity);
             return;

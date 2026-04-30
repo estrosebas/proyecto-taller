@@ -37,12 +37,12 @@ public interface VehicleRepository extends JpaRepository<Vehicle, Long> {
         join m.brand b
         where :term is null
            or :term = ''
-           or lower(v.plate) like lower(concat('%', :term, '%'))
-           or lower(b.name) like lower(concat('%', :term, '%'))
-           or lower(m.name) like lower(concat('%', :term, '%'))
-           or lower(c.firstName) like lower(concat('%', :term, '%'))
-           or lower(c.lastName) like lower(concat('%', :term, '%'))
-           or lower(concat(c.firstName, ' ', c.lastName)) like lower(concat('%', :term, '%'))
+           or v.plate like concat(:term, '%')
+           or b.name like concat(:term, '%')
+           or m.name like concat(:term, '%')
+           or c.firstName like concat(:term, '%')
+           or c.lastName like concat(:term, '%')
+           or concat(c.firstName, ' ', c.lastName) like concat(:term, '%')
         order by v.plate
         """)
     List<Vehicle> search(@Param("term") String term);
@@ -57,12 +57,12 @@ public interface VehicleRepository extends JpaRepository<Vehicle, Long> {
             join m.brand b
             where :term is null
                or :term = ''
-               or lower(v.plate) like lower(concat('%', :term, '%'))
-               or lower(b.name) like lower(concat('%', :term, '%'))
-               or lower(m.name) like lower(concat('%', :term, '%'))
-               or lower(c.firstName) like lower(concat('%', :term, '%'))
-               or lower(c.lastName) like lower(concat('%', :term, '%'))
-               or lower(concat(c.firstName, ' ', c.lastName)) like lower(concat('%', :term, '%'))
+               or v.plate like concat(:term, '%')
+               or b.name like concat(:term, '%')
+               or m.name like concat(:term, '%')
+               or c.firstName like concat(:term, '%')
+               or c.lastName like concat(:term, '%')
+               or concat(c.firstName, ' ', c.lastName) like concat(:term, '%')
             """,
         countQuery = """
             select count(distinct v)
@@ -72,12 +72,12 @@ public interface VehicleRepository extends JpaRepository<Vehicle, Long> {
             join m.brand b
             where :term is null
                or :term = ''
-               or lower(v.plate) like lower(concat('%', :term, '%'))
-               or lower(b.name) like lower(concat('%', :term, '%'))
-               or lower(m.name) like lower(concat('%', :term, '%'))
-               or lower(c.firstName) like lower(concat('%', :term, '%'))
-               or lower(c.lastName) like lower(concat('%', :term, '%'))
-               or lower(concat(c.firstName, ' ', c.lastName)) like lower(concat('%', :term, '%'))
+               or v.plate like concat(:term, '%')
+               or b.name like concat(:term, '%')
+               or m.name like concat(:term, '%')
+               or c.firstName like concat(:term, '%')
+               or c.lastName like concat(:term, '%')
+               or concat(c.firstName, ' ', c.lastName) like concat(:term, '%')
             """
     )
     Page<Vehicle> search(@Param("term") String term, Pageable pageable);

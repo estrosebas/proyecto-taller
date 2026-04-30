@@ -1,5 +1,6 @@
 package com.programa.AutoGuest.service;
 
+import com.programa.AutoGuest.mapper.WorkOrderItemResponseMapper;
 import com.programa.AutoGuest.dto.WorkOrderProductResponse;
 import com.programa.AutoGuest.dto.request.WorkOrderProductRequest;
 import com.programa.AutoGuest.entity.Product;
@@ -27,7 +28,7 @@ public class WorkOrderProductService extends AbstractCrudService<WorkOrderProduc
     private final ProductRepository productRepository;
     private final WarehouseRepository warehouseRepository;
     private final WorkOrderService workOrderService;
-    private final AutoGestResponseMapper mapper;
+    private final WorkOrderItemResponseMapper mapper;
 
     public WorkOrderProductService(
         WorkOrderProductRepository repository,
@@ -35,7 +36,7 @@ public class WorkOrderProductService extends AbstractCrudService<WorkOrderProduc
         ProductRepository productRepository,
         WarehouseRepository warehouseRepository,
         WorkOrderService workOrderService,
-        AutoGestResponseMapper mapper
+        WorkOrderItemResponseMapper mapper
     ) {
         super(repository);
         this.repository = repository;

@@ -1,5 +1,6 @@
 package com.programa.AutoGuest.service;
 
+import com.programa.AutoGuest.mapper.VehicleResponseMapper;
 import com.programa.AutoGuest.dto.VehicleBrandResponse;
 import com.programa.AutoGuest.dto.request.VehicleBrandRequest;
 import com.programa.AutoGuest.entity.VehicleBrand;
@@ -13,9 +14,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class VehicleBrandService extends AbstractCrudService<VehicleBrand, Long> {
 
     private final VehicleBrandRepository repository;
-    private final AutoGestResponseMapper mapper;
+    private final VehicleResponseMapper mapper;
 
-    public VehicleBrandService(VehicleBrandRepository repository, AutoGestResponseMapper mapper) {
+    public VehicleBrandService(VehicleBrandRepository repository, VehicleResponseMapper mapper) {
         super(repository);
         this.repository = repository;
         this.mapper = mapper;

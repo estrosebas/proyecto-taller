@@ -6,6 +6,7 @@ import static org.mockito.Mockito.when;
 
 import com.programa.AutoGuest.dto.request.VehicleRequest;
 import com.programa.AutoGuest.entity.enums.FuelType;
+import com.programa.AutoGuest.mapper.VehicleResponseMapper;
 import com.programa.AutoGuest.repository.CustomerRepository;
 import com.programa.AutoGuest.repository.VehicleModelRepository;
 import com.programa.AutoGuest.repository.VehicleRepository;
@@ -21,7 +22,8 @@ class VehicleServiceTest {
             vehicleRepository,
             mock(CustomerRepository.class),
             mock(VehicleModelRepository.class),
-            mock(WorkOrderRepository.class)
+            mock(WorkOrderRepository.class),
+            new VehicleResponseMapper()
         );
         VehicleRequest request = new VehicleRequest(
             1L,
@@ -50,7 +52,8 @@ class VehicleServiceTest {
             mock(VehicleRepository.class),
             mock(CustomerRepository.class),
             mock(VehicleModelRepository.class),
-            workOrderRepository
+            workOrderRepository,
+            new VehicleResponseMapper()
         );
 
         when(workOrderRepository.existsByVehicleId(4L)).thenReturn(true);

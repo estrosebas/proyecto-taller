@@ -1,5 +1,6 @@
 package com.programa.AutoGuest.service;
 
+import com.programa.AutoGuest.mapper.AppointmentResponseMapper;
 import com.programa.AutoGuest.dto.AppointmentResponse;
 import com.programa.AutoGuest.dto.request.AppointmentRequest;
 import com.programa.AutoGuest.entity.Appointment;
@@ -28,7 +29,7 @@ public class AppointmentService extends AbstractCrudService<Appointment, Long> {
     private final VehicleRepository vehicleRepository;
     private final ServiceRepository serviceRepository;
     private final UserRepository userRepository;
-    private final AutoGestResponseMapper mapper;
+    private final AppointmentResponseMapper mapper;
 
     public AppointmentService(
         AppointmentRepository repository,
@@ -37,7 +38,7 @@ public class AppointmentService extends AbstractCrudService<Appointment, Long> {
         VehicleRepository vehicleRepository,
         ServiceRepository serviceRepository,
         UserRepository userRepository,
-        AutoGestResponseMapper mapper
+        AppointmentResponseMapper mapper
     ) {
         super(repository);
         this.repository = repository;

@@ -4,7 +4,6 @@ import com.programa.AutoGuest.dto.PageResponse;
 import com.programa.AutoGuest.dto.UserResponse;
 import com.programa.AutoGuest.dto.request.UserCreateRequest;
 import com.programa.AutoGuest.dto.request.UserUpdateRequest;
-import com.programa.AutoGuest.service.AutoGestResponseMapper;
 import com.programa.AutoGuest.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
@@ -24,30 +23,26 @@ import org.springframework.web.bind.annotation.RestController;
 public class UserController {
 
     private final UserService userService;
-    private final AutoGestResponseMapper mapper;
 
-    public UserController(UserService userService, AutoGestResponseMapper mapper) {
+    public UserController(UserService userService) {
         this.userService = userService;
-        this.mapper = mapper;
     }
 
     @GetMapping
     public ResponseEntity<PageResponse<UserResponse>> findAll(Pageable pageable) {
-        return ResponseEntity.ok(PageResponse.from(userService.findAll(pageable)
-            .map(mapper::toUserResponse)));
+        return ResponseEntity.ok(PageResponse.from(userService.findAllResponses(pageable)));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<UserResponse> findById(@PathVariable Long id) {
-        return userService.findById(id)
-            .map(mapper::toUserResponse)
+        return userService.findResponseById(id)
             .map(ResponseEntity::ok)
             .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @PostMapping
     public ResponseEntity<UserResponse> create(@Valid @RequestBody UserCreateRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toUserResponse(userService.create(request)));
+        return ResponseEntity.status(HttpStatus.CREATED).body(userService.create(request));
     }
 
     @PutMapping("/{id}")
@@ -56,7 +51,7 @@ public class UserController {
             return ResponseEntity.notFound().build();
         }
 
-        return ResponseEntity.ok(mapper.toUserResponse(userService.update(id, request)));
+        return ResponseEntity.ok(userService.update(id, request));
     }
 
     @DeleteMapping("/{id}")

@@ -50,6 +50,12 @@ public class User extends SoftDeleteAuditableEntity {
     @Column(name = "hire_date")
     private LocalDate hireDate;
 
+    @Override
+    public void prepareForSoftDelete() {
+        documentNumber = releaseUniqueValue(documentNumber, 20);
+        email = releaseUniqueValue(email, 120);
+    }
+
     public Role getRole() {
         return role;
     }

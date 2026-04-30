@@ -6,6 +6,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
@@ -13,7 +14,15 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "work_orders")
+@Table(
+    name = "work_orders",
+    indexes = {
+        @Index(name = "idx_work_orders_status_completed", columnList = "status, completed_at"),
+        @Index(name = "idx_work_orders_reception_date", columnList = "reception_date"),
+        @Index(name = "idx_work_orders_vehicle_reception", columnList = "vehicle_id, reception_date"),
+        @Index(name = "idx_work_orders_customer", columnList = "customer_id")
+    }
+)
 public class WorkOrder extends SoftDeleteAuditableEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -80,6 +89,11 @@ public class WorkOrder extends SoftDeleteAuditableEntity {
 
     @Column(name = "grand_total", nullable = false, precision = 12, scale = 2)
     private BigDecimal grandTotal = BigDecimal.ZERO;
+
+    @Override
+    public void prepareForSoftDelete() {
+        orderNumber = releaseUniqueValue(orderNumber, 40);
+    }
 
     public Branch getBranch() {
         return branch;

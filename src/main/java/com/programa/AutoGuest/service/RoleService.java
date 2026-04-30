@@ -1,5 +1,6 @@
 package com.programa.AutoGuest.service;
 
+import com.programa.AutoGuest.mapper.UserResponseMapper;
 import com.programa.AutoGuest.dto.RoleResponse;
 import com.programa.AutoGuest.dto.request.RoleRequest;
 import com.programa.AutoGuest.entity.Role;
@@ -13,9 +14,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class RoleService extends AbstractCrudService<Role, Long> {
 
     private final RoleRepository repository;
-    private final AutoGestResponseMapper mapper;
+    private final UserResponseMapper mapper;
 
-    public RoleService(RoleRepository repository, AutoGestResponseMapper mapper) {
+    public RoleService(RoleRepository repository, UserResponseMapper mapper) {
         super(repository);
         this.repository = repository;
         this.mapper = mapper;

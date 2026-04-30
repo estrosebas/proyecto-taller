@@ -1,10 +1,12 @@
 package com.programa.AutoGuest.service;
 
+import com.programa.AutoGuest.dto.PaymentResponse;
 import com.programa.AutoGuest.dto.request.PaymentRequest;
 import com.programa.AutoGuest.entity.Invoice;
 import com.programa.AutoGuest.entity.Payment;
 import com.programa.AutoGuest.entity.enums.InvoiceStatus;
 import com.programa.AutoGuest.entity.enums.PaymentStatus;
+import com.programa.AutoGuest.mapper.BillingResponseMapper;
 import com.programa.AutoGuest.repository.InvoiceRepository;
 import com.programa.AutoGuest.repository.PaymentRepository;
 import java.time.LocalDateTime;
@@ -20,16 +22,19 @@ public class PaymentService extends AbstractCrudService<Payment, Long> {
     private final PaymentRepository repository;
     private final InvoiceRepository invoiceRepository;
     private final InvoiceService invoiceService;
+    private final BillingResponseMapper mapper;
 
     public PaymentService(
         PaymentRepository repository,
         InvoiceRepository invoiceRepository,
-        InvoiceService invoiceService
+        InvoiceService invoiceService,
+        BillingResponseMapper mapper
     ) {
         super(repository);
         this.repository = repository;
         this.invoiceRepository = invoiceRepository;
         this.invoiceService = invoiceService;
+        this.mapper = mapper;
     }
 
     @Override
@@ -38,23 +43,33 @@ public class PaymentService extends AbstractCrudService<Payment, Long> {
         return repository.findAllByOrderByPaymentDateDesc(pageable);
     }
 
+    @Transactional(readOnly = true)
+    public Page<PaymentResponse> findAllResponses(Pageable pageable) {
+        return repository.findAllByOrderByPaymentDateDesc(pageable).map(mapper::toPaymentResponse);
+    }
+
     @Override
     @Transactional(readOnly = true)
     public Optional<Payment> findById(Long id) {
         return repository.findDetailedById(id);
     }
 
+    @Transactional(readOnly = true)
+    public Optional<PaymentResponse> findResponseById(Long id) {
+        return repository.findDetailedById(id).map(mapper::toPaymentResponse);
+    }
+
     @Transactional
-    public Payment create(PaymentRequest request) {
+    public PaymentResponse create(PaymentRequest request) {
         Payment payment = new Payment();
         applyRequest(payment, request);
         Payment saved = repository.save(payment);
         invoiceService.refreshPaymentStatus(saved.getInvoice().getId());
-        return saved;
+        return mapper.toPaymentResponse(saved);
     }
 
     @Transactional
-    public Payment update(Long id, PaymentRequest request) {
+    public PaymentResponse update(Long id, PaymentRequest request) {
         Payment payment = getById(id);
         if (payment.getStatus() == PaymentStatus.COMPLETED) {
             throw new IllegalStateException("No se puede editar un pago completado; registre una anulacion si corresponde.");
@@ -67,7 +82,7 @@ public class PaymentService extends AbstractCrudService<Payment, Long> {
         if (!previousInvoiceId.equals(saved.getInvoice().getId())) {
             invoiceService.refreshPaymentStatus(previousInvoiceId);
         }
-        return saved;
+        return mapper.toPaymentResponse(saved);
     }
 
     @Override

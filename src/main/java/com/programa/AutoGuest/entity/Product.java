@@ -41,6 +41,11 @@ public class Product extends SoftDeleteAuditableEntity {
     @Column(name = "active", nullable = false)
     private Boolean active = true;
 
+    @Override
+    public void prepareForSoftDelete() {
+        sku = releaseUniqueValue(sku, 60);
+    }
+
     public ProductCategory getCategory() {
         return category;
     }

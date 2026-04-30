@@ -2,11 +2,19 @@ package com.programa.AutoGuest.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "customers")
+@Table(
+    name = "customers",
+    indexes = {
+        @Index(name = "idx_customers_name", columnList = "last_name, first_name"),
+        @Index(name = "idx_customers_phone", columnList = "phone"),
+        @Index(name = "idx_customers_email", columnList = "email")
+    }
+)
 public class Customer extends SoftDeleteAuditableEntity {
 
     @Column(name = "first_name", nullable = false, length = 80)
@@ -35,6 +43,11 @@ public class Customer extends SoftDeleteAuditableEntity {
 
     @Column(name = "notes", columnDefinition = "TEXT")
     private String notes;
+
+    @Override
+    public void prepareForSoftDelete() {
+        documentNumber = releaseUniqueValue(documentNumber, 20);
+    }
 
     public String getFirstName() {
         return firstName;

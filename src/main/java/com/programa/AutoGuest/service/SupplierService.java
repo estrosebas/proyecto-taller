@@ -1,5 +1,6 @@
 package com.programa.AutoGuest.service;
 
+import com.programa.AutoGuest.mapper.CatalogResponseMapper;
 import com.programa.AutoGuest.dto.SupplierResponse;
 import com.programa.AutoGuest.dto.request.SupplierRequest;
 import com.programa.AutoGuest.entity.Supplier;
@@ -13,9 +14,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class SupplierService extends AbstractCrudService<Supplier, Long> {
 
     private final SupplierRepository repository;
-    private final AutoGestResponseMapper mapper;
+    private final CatalogResponseMapper mapper;
 
-    public SupplierService(SupplierRepository repository, AutoGestResponseMapper mapper) {
+    public SupplierService(SupplierRepository repository, CatalogResponseMapper mapper) {
         super(repository);
         this.repository = repository;
         this.mapper = mapper;

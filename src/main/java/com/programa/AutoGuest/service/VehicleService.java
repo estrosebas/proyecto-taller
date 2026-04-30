@@ -1,9 +1,11 @@
 package com.programa.AutoGuest.service;
 
+import com.programa.AutoGuest.dto.VehicleResponse;
 import com.programa.AutoGuest.dto.request.VehicleRequest;
 import com.programa.AutoGuest.entity.Customer;
 import com.programa.AutoGuest.entity.Vehicle;
 import com.programa.AutoGuest.entity.VehicleModel;
+import com.programa.AutoGuest.mapper.VehicleResponseMapper;
 import com.programa.AutoGuest.repository.CustomerRepository;
 import com.programa.AutoGuest.repository.VehicleModelRepository;
 import com.programa.AutoGuest.repository.VehicleRepository;
@@ -23,18 +25,21 @@ public class VehicleService extends AbstractCrudService<Vehicle, Long> {
     private final CustomerRepository customerRepository;
     private final VehicleModelRepository vehicleModelRepository;
     private final WorkOrderRepository workOrderRepository;
+    private final VehicleResponseMapper mapper;
 
     public VehicleService(
         VehicleRepository repository,
         CustomerRepository customerRepository,
         VehicleModelRepository vehicleModelRepository,
-        WorkOrderRepository workOrderRepository
+        WorkOrderRepository workOrderRepository,
+        VehicleResponseMapper mapper
     ) {
         super(repository);
         this.repository = repository;
         this.customerRepository = customerRepository;
         this.vehicleModelRepository = vehicleModelRepository;
         this.workOrderRepository = workOrderRepository;
+        this.mapper = mapper;
     }
 
     @Override
@@ -49,10 +54,20 @@ public class VehicleService extends AbstractCrudService<Vehicle, Long> {
         return repository.findAllByOrderByPlate(pageable);
     }
 
+    @Transactional(readOnly = true)
+    public Page<VehicleResponse> findAllResponses(Pageable pageable) {
+        return repository.findAllByOrderByPlate(pageable).map(mapper::toVehicleResponse);
+    }
+
     @Override
     @Transactional(readOnly = true)
     public Optional<Vehicle> findById(Long id) {
         return repository.findDetailedById(id);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<VehicleResponse> findResponseById(Long id) {
+        return repository.findDetailedById(id).map(mapper::toVehicleResponse);
     }
 
     @Override
@@ -80,19 +95,25 @@ public class VehicleService extends AbstractCrudService<Vehicle, Long> {
     }
 
     @Transactional(readOnly = true)
+    public Page<VehicleResponse> searchResponses(String term, Pageable pageable) {
+        return repository.search(term != null ? term.trim() : null, pageable)
+            .map(mapper::toVehicleResponse);
+    }
+
+    @Transactional(readOnly = true)
     public List<Vehicle> findByCustomerId(Long customerId) {
         return repository.findByCustomerIdOrderByPlate(customerId);
     }
 
     @Transactional
-    public Vehicle create(VehicleRequest request) {
-        return save(toEntity(new Vehicle(), request));
+    public VehicleResponse create(VehicleRequest request) {
+        return mapper.toVehicleResponse(save(toEntity(new Vehicle(), request)));
     }
 
     @Transactional
-    public Vehicle update(Long id, VehicleRequest request) {
+    public VehicleResponse update(Long id, VehicleRequest request) {
         Vehicle vehicle = getById(id);
-        return save(toEntity(vehicle, request));
+        return mapper.toVehicleResponse(save(toEntity(vehicle, request)));
     }
 
     @Override

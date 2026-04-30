@@ -1,11 +1,13 @@
 package com.programa.AutoGuest.service;
 
+import com.programa.AutoGuest.dto.UserResponse;
 import com.programa.AutoGuest.dto.request.UserCreateRequest;
 import com.programa.AutoGuest.dto.request.UserUpdateRequest;
 import com.programa.AutoGuest.entity.Branch;
 import com.programa.AutoGuest.entity.Role;
 import com.programa.AutoGuest.entity.User;
 import com.programa.AutoGuest.entity.enums.UserStatus;
+import com.programa.AutoGuest.mapper.UserResponseMapper;
 import com.programa.AutoGuest.repository.BranchRepository;
 import com.programa.AutoGuest.repository.RoleRepository;
 import com.programa.AutoGuest.repository.UserRepository;
@@ -24,18 +26,21 @@ public class UserService extends AbstractCrudService<User, Long> {
     private final RoleRepository roleRepository;
     private final BranchRepository branchRepository;
     private final PasswordEncoder passwordEncoder;
+    private final UserResponseMapper mapper;
 
     public UserService(
         UserRepository repository,
         RoleRepository roleRepository,
         BranchRepository branchRepository,
-        PasswordEncoder passwordEncoder
+        PasswordEncoder passwordEncoder,
+        UserResponseMapper mapper
     ) {
         super(repository);
         this.repository = repository;
         this.roleRepository = roleRepository;
         this.branchRepository = branchRepository;
         this.passwordEncoder = passwordEncoder;
+        this.mapper = mapper;
     }
 
     @Override
@@ -44,14 +49,25 @@ public class UserService extends AbstractCrudService<User, Long> {
         return repository.findAllByOrderByLastNameAscFirstNameAsc(pageable);
     }
 
+    @Transactional(readOnly = true)
+    public Page<UserResponse> findAllResponses(Pageable pageable) {
+        return repository.findAllByOrderByLastNameAscFirstNameAsc(pageable)
+            .map(mapper::toUserResponse);
+    }
+
     @Override
     @Transactional(readOnly = true)
     public Optional<User> findById(Long id) {
         return repository.findDetailedById(id);
     }
 
+    @Transactional(readOnly = true)
+    public Optional<UserResponse> findResponseById(Long id) {
+        return repository.findDetailedById(id).map(mapper::toUserResponse);
+    }
+
     @Transactional
-    public User create(UserCreateRequest request) {
+    public UserResponse create(UserCreateRequest request) {
         String email = normalizeEmail(request.email());
         if (repository.existsByEmailIgnoreCase(email)) {
             throw new IllegalArgumentException("Ya existe un usuario registrado con el email: " + email);
@@ -61,11 +77,11 @@ public class UserService extends AbstractCrudService<User, Long> {
         applyUserData(user, request.roleId(), request.branchId(), request.firstName(), request.lastName(),
             request.documentNumber(), request.phone(), email, request.status(), request.hireDate());
         user.setPassword(passwordEncoder.encode(request.password()));
-        return repository.save(user);
+        return mapper.toUserResponse(repository.save(user));
     }
 
     @Transactional
-    public User update(Long id, UserUpdateRequest request) {
+    public UserResponse update(Long id, UserUpdateRequest request) {
         User user = getById(id);
         String email = normalizeEmail(request.email());
         if (repository.existsByEmailIgnoreCaseAndIdNot(email, id)) {
@@ -78,7 +94,7 @@ public class UserService extends AbstractCrudService<User, Long> {
             user.setPassword(passwordEncoder.encode(request.password()));
         }
 
-        return repository.save(user);
+        return mapper.toUserResponse(repository.save(user));
     }
 
     private void applyUserData(

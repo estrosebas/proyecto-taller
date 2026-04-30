@@ -25,6 +25,8 @@ public interface WorkOrderProductRepository extends JpaRepository<WorkOrderProdu
     @EntityGraph(attributePaths = {"workOrder", "product", "warehouse"})
     List<WorkOrderProduct> findByWorkOrderIdIn(Collection<Long> workOrderIds);
 
+    boolean existsByWorkOrderId(Long workOrderId);
+
     @EntityGraph(attributePaths = {"workOrder", "product", "warehouse"})
     @Query("select item from WorkOrderProduct item where item.id = :id")
     Optional<WorkOrderProduct> findDetailedById(@Param("id") Long id);

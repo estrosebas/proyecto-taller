@@ -3,7 +3,6 @@ package com.programa.AutoGuest.controller;
 import com.programa.AutoGuest.dto.InventoryItemResponse;
 import com.programa.AutoGuest.dto.PageResponse;
 import com.programa.AutoGuest.dto.request.InventoryItemRequest;
-import com.programa.AutoGuest.service.AutoGestResponseMapper;
 import com.programa.AutoGuest.service.InventoryItemService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
@@ -23,30 +22,26 @@ import org.springframework.web.bind.annotation.RestController;
 public class InventoryItemController {
 
     private final InventoryItemService inventoryItemService;
-    private final AutoGestResponseMapper mapper;
 
-    public InventoryItemController(InventoryItemService inventoryItemService, AutoGestResponseMapper mapper) {
+    public InventoryItemController(InventoryItemService inventoryItemService) {
         this.inventoryItemService = inventoryItemService;
-        this.mapper = mapper;
     }
 
     @GetMapping
     public ResponseEntity<PageResponse<InventoryItemResponse>> findAll(Pageable pageable) {
-        return ResponseEntity.ok(PageResponse.from(inventoryItemService.findAll(pageable)
-            .map(mapper::toInventoryItemResponse)));
+        return ResponseEntity.ok(PageResponse.from(inventoryItemService.findAllResponses(pageable)));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<InventoryItemResponse> findById(@PathVariable Long id) {
-        return inventoryItemService.findById(id)
-            .map(mapper::toInventoryItemResponse)
+        return inventoryItemService.findResponseById(id)
             .map(ResponseEntity::ok)
             .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @PostMapping
     public ResponseEntity<InventoryItemResponse> create(@Valid @RequestBody InventoryItemRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toInventoryItemResponse(inventoryItemService.create(request)));
+        return ResponseEntity.status(HttpStatus.CREATED).body(inventoryItemService.create(request));
     }
 
     @PutMapping("/{id}")
@@ -55,7 +50,7 @@ public class InventoryItemController {
             return ResponseEntity.notFound().build();
         }
 
-        return ResponseEntity.ok(mapper.toInventoryItemResponse(inventoryItemService.update(id, request)));
+        return ResponseEntity.ok(inventoryItemService.update(id, request));
     }
 
     @DeleteMapping("/{id}")

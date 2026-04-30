@@ -6,12 +6,19 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "vehicles")
+@Table(
+    name = "vehicles",
+    indexes = {
+        @Index(name = "idx_vehicles_customer", columnList = "customer_id"),
+        @Index(name = "idx_vehicles_model", columnList = "model_id")
+    }
+)
 public class Vehicle extends SoftDeleteAuditableEntity {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -46,6 +53,12 @@ public class Vehicle extends SoftDeleteAuditableEntity {
 
     @Column(name = "notes", columnDefinition = "TEXT")
     private String notes;
+
+    @Override
+    public void prepareForSoftDelete() {
+        plate = releaseUniqueValue(plate, 15);
+        vin = releaseUniqueValue(vin, 30);
+    }
 
     public Customer getCustomer() {
         return customer;

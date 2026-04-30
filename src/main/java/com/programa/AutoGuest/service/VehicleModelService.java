@@ -1,5 +1,6 @@
 package com.programa.AutoGuest.service;
 
+import com.programa.AutoGuest.mapper.VehicleResponseMapper;
 import com.programa.AutoGuest.dto.VehicleModelResponse;
 import com.programa.AutoGuest.dto.request.VehicleModelRequest;
 import com.programa.AutoGuest.entity.VehicleBrand;
@@ -16,12 +17,12 @@ public class VehicleModelService extends AbstractCrudService<VehicleModel, Long>
 
     private final VehicleModelRepository repository;
     private final VehicleBrandRepository vehicleBrandRepository;
-    private final AutoGestResponseMapper mapper;
+    private final VehicleResponseMapper mapper;
 
     public VehicleModelService(
         VehicleModelRepository repository,
         VehicleBrandRepository vehicleBrandRepository,
-        AutoGestResponseMapper mapper
+        VehicleResponseMapper mapper
     ) {
         super(repository);
         this.repository = repository;

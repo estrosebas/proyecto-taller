@@ -14,6 +14,11 @@ public class ProductCategory extends SoftDeleteAuditableEntity {
     @Column(name = "description", length = 255)
     private String description;
 
+    @Override
+    public void prepareForSoftDelete() {
+        name = releaseUniqueValue(name, 100);
+    }
+
     public String getName() {
         return name;
     }

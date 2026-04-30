@@ -3,7 +3,6 @@ package com.programa.AutoGuest.controller;
 import com.programa.AutoGuest.dto.PageResponse;
 import com.programa.AutoGuest.dto.PaymentResponse;
 import com.programa.AutoGuest.dto.request.PaymentRequest;
-import com.programa.AutoGuest.service.AutoGestResponseMapper;
 import com.programa.AutoGuest.service.PaymentService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
@@ -23,30 +22,26 @@ import org.springframework.web.bind.annotation.RestController;
 public class PaymentController {
 
     private final PaymentService paymentService;
-    private final AutoGestResponseMapper mapper;
 
-    public PaymentController(PaymentService paymentService, AutoGestResponseMapper mapper) {
+    public PaymentController(PaymentService paymentService) {
         this.paymentService = paymentService;
-        this.mapper = mapper;
     }
 
     @GetMapping
     public ResponseEntity<PageResponse<PaymentResponse>> findAll(Pageable pageable) {
-        return ResponseEntity.ok(PageResponse.from(paymentService.findAll(pageable)
-            .map(mapper::toPaymentResponse)));
+        return ResponseEntity.ok(PageResponse.from(paymentService.findAllResponses(pageable)));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<PaymentResponse> findById(@PathVariable Long id) {
-        return paymentService.findById(id)
-            .map(mapper::toPaymentResponse)
+        return paymentService.findResponseById(id)
             .map(ResponseEntity::ok)
             .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @PostMapping
     public ResponseEntity<PaymentResponse> create(@Valid @RequestBody PaymentRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toPaymentResponse(paymentService.create(request)));
+        return ResponseEntity.status(HttpStatus.CREATED).body(paymentService.create(request));
     }
 
     @PutMapping("/{id}")
@@ -55,7 +50,7 @@ public class PaymentController {
             return ResponseEntity.notFound().build();
         }
 
-        return ResponseEntity.ok(mapper.toPaymentResponse(paymentService.update(id, request)));
+        return ResponseEntity.ok(paymentService.update(id, request));
     }
 
     @DeleteMapping("/{id}")

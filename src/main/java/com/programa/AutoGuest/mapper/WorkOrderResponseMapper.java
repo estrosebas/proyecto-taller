@@ -1,4 +1,4 @@
-package com.programa.AutoGuest.service;
+package com.programa.AutoGuest.mapper;
 
 import com.programa.AutoGuest.dto.HistoryItemResponse;
 import com.programa.AutoGuest.dto.RecentServiceResponse;
