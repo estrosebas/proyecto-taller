@@ -46,19 +46,11 @@ public class CompanyConfigController {
 
     @PutMapping("/{id}")
     public ResponseEntity<CompanyConfigResponse> update(@PathVariable Long id, @Valid @RequestBody CompanyConfigRequest request) {
-        if (!companyConfigService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
         return ResponseEntity.ok(companyConfigService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteById(@PathVariable Long id) {
-        if (!companyConfigService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
         companyConfigService.deleteById(id);
         return ResponseEntity.noContent().build();
     }

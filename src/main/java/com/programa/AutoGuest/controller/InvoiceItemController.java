@@ -46,19 +46,11 @@ public class InvoiceItemController {
 
     @PutMapping("/{id}")
     public ResponseEntity<InvoiceItemResponse> update(@PathVariable Long id, @Valid @RequestBody InvoiceItemRequest request) {
-        if (!invoiceItemService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
         return ResponseEntity.ok(invoiceItemService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteById(@PathVariable Long id) {
-        if (!invoiceItemService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
         invoiceItemService.deleteById(id);
         return ResponseEntity.noContent().build();
     }

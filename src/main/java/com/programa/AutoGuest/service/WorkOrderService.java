@@ -19,6 +19,7 @@ import com.programa.AutoGuest.repository.VehicleRepository;
 import com.programa.AutoGuest.repository.WorkOrderProductRepository;
 import com.programa.AutoGuest.repository.WorkOrderRepository;
 import com.programa.AutoGuest.repository.WorkOrderServiceItemRepository;
+import jakarta.persistence.EntityNotFoundException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -147,7 +148,7 @@ public class WorkOrderService extends AbstractCrudService<WorkOrder, Long> {
     @Transactional(readOnly = true)
     public List<WorkOrderDetailResponse> findByVehicleId(Long vehicleId) {
         if (!vehicleRepository.existsById(vehicleId)) {
-            throw new IllegalArgumentException("Vehiculo no encontrado.");
+            throw new EntityNotFoundException("Vehiculo no encontrado.");
         }
 
         List<WorkOrder> workOrders = repository.findByVehicleIdOrderByReceptionDateDesc(vehicleId);
@@ -163,7 +164,7 @@ public class WorkOrderService extends AbstractCrudService<WorkOrder, Long> {
     @Transactional(readOnly = true)
     public Page<WorkOrderDetailResponse> findByVehicleId(Long vehicleId, Pageable pageable) {
         if (!vehicleRepository.existsById(vehicleId)) {
-            throw new IllegalArgumentException("Vehiculo no encontrado.");
+            throw new EntityNotFoundException("Vehiculo no encontrado.");
         }
 
         Page<WorkOrder> workOrders = repository.findByVehicleIdOrderByReceptionDateDesc(vehicleId, pageable);

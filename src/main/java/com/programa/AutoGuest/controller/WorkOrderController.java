@@ -50,10 +50,6 @@ public class WorkOrderController {
 
     @PutMapping("/{id}")
     public ResponseEntity<WorkOrderDetailResponse> update(@PathVariable Long id, @Valid @RequestBody WorkOrderUpdateRequest request) {
-        if (!workOrderService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
         return ResponseEntity.ok(workOrderService.updateDetail(id, request));
     }
 
@@ -81,10 +77,6 @@ public class WorkOrderController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteById(@PathVariable Long id) {
-        if (!workOrderService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
         workOrderService.deleteById(id);
         return ResponseEntity.noContent().build();
     }

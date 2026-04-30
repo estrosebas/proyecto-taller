@@ -46,19 +46,11 @@ public class PaymentController {
 
     @PutMapping("/{id}")
     public ResponseEntity<PaymentResponse> update(@PathVariable Long id, @Valid @RequestBody PaymentRequest request) {
-        if (!paymentService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
         return ResponseEntity.ok(paymentService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteById(@PathVariable Long id) {
-        if (!paymentService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
         paymentService.deleteById(id);
         return ResponseEntity.noContent().build();
     }

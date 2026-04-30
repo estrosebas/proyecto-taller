@@ -46,19 +46,11 @@ public class AppointmentController {
 
     @PutMapping("/{id}")
     public ResponseEntity<AppointmentResponse> update(@PathVariable Long id, @Valid @RequestBody AppointmentRequest request) {
-        if (!appointmentService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
         return ResponseEntity.ok(appointmentService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteById(@PathVariable Long id) {
-        if (!appointmentService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
         appointmentService.deleteById(id);
         return ResponseEntity.noContent().build();
     }

@@ -46,19 +46,11 @@ public class RoleController {
 
     @PutMapping("/{id}")
     public ResponseEntity<RoleResponse> update(@PathVariable Long id, @Valid @RequestBody RoleRequest request) {
-        if (!roleService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
         return ResponseEntity.ok(roleService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteById(@PathVariable Long id) {
-        if (!roleService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
         roleService.deleteById(id);
         return ResponseEntity.noContent().build();
     }

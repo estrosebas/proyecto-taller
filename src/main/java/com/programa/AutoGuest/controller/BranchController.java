@@ -46,19 +46,11 @@ public class BranchController {
 
     @PutMapping("/{id}")
     public ResponseEntity<BranchResponse> update(@PathVariable Long id, @Valid @RequestBody BranchRequest request) {
-        if (!branchService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
         return ResponseEntity.ok(branchService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteById(@PathVariable Long id) {
-        if (!branchService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
         branchService.deleteById(id);
         return ResponseEntity.noContent().build();
     }

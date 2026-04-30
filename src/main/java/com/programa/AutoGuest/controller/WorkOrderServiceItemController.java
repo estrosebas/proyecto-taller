@@ -51,19 +51,11 @@ public class WorkOrderServiceItemController {
         @PathVariable Long id,
         @Valid @RequestBody WorkOrderServiceItemUpsertRequest request
     ) {
-        if (!workOrderServiceItemService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
         return ResponseEntity.ok(workOrderServiceItemService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteById(@PathVariable Long id) {
-        if (!workOrderServiceItemService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
         workOrderServiceItemService.deleteById(id);
         return ResponseEntity.noContent().build();
     }

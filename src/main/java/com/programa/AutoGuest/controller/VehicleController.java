@@ -57,10 +57,6 @@ public class VehicleController {
 
     @GetMapping("/{id}/work-orders")
     public ResponseEntity<PageResponse<WorkOrderDetailResponse>> findWorkOrders(@PathVariable Long id, Pageable pageable) {
-        if (!vehicleService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
         return ResponseEntity.ok(PageResponse.from(workOrderService.findByVehicleId(id, pageable)));
     }
 
@@ -71,19 +67,11 @@ public class VehicleController {
 
     @PutMapping("/{id}")
     public ResponseEntity<VehicleResponse> update(@PathVariable Long id, @Valid @RequestBody VehicleRequest request) {
-        if (!vehicleService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
         return ResponseEntity.ok(vehicleService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteById(@PathVariable Long id) {
-        if (!vehicleService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
         vehicleService.deleteById(id);
         return ResponseEntity.noContent().build();
     }

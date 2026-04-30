@@ -46,19 +46,11 @@ public class ProductCategoryController {
 
     @PutMapping("/{id}")
     public ResponseEntity<ProductCategoryResponse> update(@PathVariable Long id, @Valid @RequestBody ProductCategoryRequest request) {
-        if (!productCategoryService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
         return ResponseEntity.ok(productCategoryService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteById(@PathVariable Long id) {
-        if (!productCategoryService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
         productCategoryService.deleteById(id);
         return ResponseEntity.noContent().build();
     }

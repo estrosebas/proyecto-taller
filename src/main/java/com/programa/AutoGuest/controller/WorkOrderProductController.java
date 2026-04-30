@@ -49,19 +49,11 @@ public class WorkOrderProductController {
         @PathVariable Long id,
         @Valid @RequestBody WorkOrderProductRequest request
     ) {
-        if (!workOrderProductService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
         return ResponseEntity.ok(workOrderProductService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteById(@PathVariable Long id) {
-        if (!workOrderProductService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
         workOrderProductService.deleteById(id);
         return ResponseEntity.noContent().build();
     }

@@ -46,19 +46,11 @@ public class VehicleBrandController {
 
     @PutMapping("/{id}")
     public ResponseEntity<VehicleBrandResponse> update(@PathVariable Long id, @Valid @RequestBody VehicleBrandRequest request) {
-        if (!vehicleBrandService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
         return ResponseEntity.ok(vehicleBrandService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteById(@PathVariable Long id) {
-        if (!vehicleBrandService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
         vehicleBrandService.deleteById(id);
         return ResponseEntity.noContent().build();
     }

@@ -46,19 +46,11 @@ public class InventoryItemController {
 
     @PutMapping("/{id}")
     public ResponseEntity<InventoryItemResponse> update(@PathVariable Long id, @Valid @RequestBody InventoryItemRequest request) {
-        if (!inventoryItemService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
         return ResponseEntity.ok(inventoryItemService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteById(@PathVariable Long id) {
-        if (!inventoryItemService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
         inventoryItemService.deleteById(id);
         return ResponseEntity.noContent().build();
     }

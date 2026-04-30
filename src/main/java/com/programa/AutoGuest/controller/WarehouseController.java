@@ -46,19 +46,11 @@ public class WarehouseController {
 
     @PutMapping("/{id}")
     public ResponseEntity<WarehouseResponse> update(@PathVariable Long id, @Valid @RequestBody WarehouseRequest request) {
-        if (!warehouseService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
         return ResponseEntity.ok(warehouseService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteById(@PathVariable Long id) {
-        if (!warehouseService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
         warehouseService.deleteById(id);
         return ResponseEntity.noContent().build();
     }

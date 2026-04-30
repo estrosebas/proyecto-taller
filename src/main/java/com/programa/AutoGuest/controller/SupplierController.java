@@ -46,19 +46,11 @@ public class SupplierController {
 
     @PutMapping("/{id}")
     public ResponseEntity<SupplierResponse> update(@PathVariable Long id, @Valid @RequestBody SupplierRequest request) {
-        if (!supplierService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
         return ResponseEntity.ok(supplierService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteById(@PathVariable Long id) {
-        if (!supplierService.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
         supplierService.deleteById(id);
         return ResponseEntity.noContent().build();
     }
